@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#061b3d">
+  <title>For you 💙</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { margin: 0; width: 100%; height: 100%; background: #061b3d; overflow: hidden; }
+    body { display: grid; place-items: center; font-family: Georgia, serif; }
+    .stage {
+      position: relative; width: min(100vw, 133.3333vh); height: min(100vh, 75vw);
+      aspect-ratio: 4 / 3; overflow: hidden; background: #061b3d;
+      box-shadow: 0 0 45px #0009;
+    }
+    .slide { position: absolute; inset: 0; opacity: 0; pointer-events: none; transition: opacity .38s ease; }
+    .slide.active { opacity: 1; pointer-events: auto; }
+    .slide img { width: 100%; height: 100%; display: block; object-fit: fill; user-select: none; -webkit-user-drag: none; }
+    .nav {
+      position: absolute; bottom: 0; width: 23%; height: 22%; z-index: 5;
+      border: 0; padding: 0; background: transparent; cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .nav.prev { left: 0; }
+    .nav.next { right: 0; }
+    .nav:focus-visible { outline: 2px dashed #d7eaff; outline-offset: -8px; }
+    /* Zona táctil del cassette, ubicada sobre el dibujo de la segunda pantalla. */
+    .tape-link {
+      position: absolute; z-index: 6; left: 19%; top: 41%; width: 62%; height: 53%;
+      border: 0; background: transparent; cursor: pointer; border-radius: 8px;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .tape-link:focus-visible { outline: 3px dashed #d7eaff; }
+    .counter {
+      position: absolute; z-index: 8; top: 8px; right: 10px; color: #d8e9ff;
+      font: 11px/1.2 Arial, sans-serif; text-shadow: 0 1px 5px #001;
+      opacity: 0; pointer-events: none;
+    }
+    @media (max-aspect-ratio: 4/3) {
+      .stage { width: 100vw; height: 75vw; }
+    }
+    @media (min-aspect-ratio: 4/3) {
+      .stage { height: 100vh; width: 133.3333vh; }
+    }
+  </style>
+</head>
+<body>
+  <main class="stage" aria-label="Una sorpresa para vos">
+    <div class="slide active"><img src="images/screen-1.jpg" alt="Wanna be my boy"></div>
+    <div class="slide"><img src="images/screen-2.jpg" alt="Click the tape"><a class="tape-link" href="https://mxtape.me/m/q9k3usx6?s=copy" target="_blank" rel="noopener noreferrer" aria-label="Abrir el cassette y escuchar la mixtape"></a></div>
+    <div class="slide"><img src="images/screen-3.jpg" alt="Your bouquet"></div>
+    <div class="slide"><img src="images/screen-4.jpg" alt="My love"></div>
+    <div class="slide"><img src="images/screen-5.jpg" alt="Reasons to love you"></div>
+    <div class="slide"><img src="images/screen-6.jpg" alt="Dedicate"></div>
+    <div class="slide"><img src="images/screen-7.jpg" alt="Our date"></div>
+    <div class="slide"><img src="images/screen-8.jpg" alt="I love you"></div>
+
+    <button class="nav prev" type="button" aria-label="Pantalla anterior" title="Anterior"></button>
+    <button class="nav next" type="button" aria-label="Siguiente pantalla" title="Siguiente"></button>
+    <span class="counter" aria-live="polite"></span>
+  </main>
+  <script>
+    (() => {
+      const slides = [...document.querySelectorAll('.slide')];
+      const prev = document.querySelector('.prev');
+      const next = document.querySelector('.next');
+      const counter = document.querySelector('.counter');
+      let current = 0;
+
+      function show(index) {
+        current = (index + slides.length) % slides.length;
+        slides.forEach((slide, i) => slide.classList.toggle('active', i === current));
+        prev.style.display = current === 0 ? 'none' : 'block';
+        next.style.display = current === slides.length - 1 ? 'none' : 'block';
+        counter.textContent = `${current + 1} / ${slides.length}`;
+      }
+      prev.addEventListener('click', () => show(current - 1));
+      next.addEventListener('click', () => show(current + 1));
+      document.addEventListener('keydown', e => {
+        if (e.key === 'ArrowRight') show(current + 1);
+        if (e.key === 'ArrowLeft') show(current - 1);
+      });
+      let touchX = null;
+      document.querySelector('.stage').addEventListener('touchstart', e => {
+        touchX = e.changedTouches[0].clientX;
+      }, {passive:true});
+      document.querySelector('.stage').addEventListener('touchend', e => {
+        if (touchX === null) return;
+        const dx = e.changedTouches[0].clientX - touchX;
+        if (Math.abs(dx) > 65) show(current + (dx < 0 ? 1 : -1));
+        touchX = null;
+      }, {passive:true});
+      show(0);
+    })();
+  </script>
+</body>
+</html>
